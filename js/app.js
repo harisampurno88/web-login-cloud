@@ -1,35 +1,71 @@
-// js/app.js
+const loginBtn = document.getElementById("loginBtn");
+const registerBtn = document.getElementById("registerBtn");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const loading = document.getElementById("loading");
 
-// Tombol register
-document.getElementById("registerBtn").addEventListener("click", async () => {
-  const email = document.getElementById("regEmail").value;
-  const password = document.getElementById("regPassword").value;
+function showLoading() {
+  if (loading) loading.classList.remove("hidden");
+}
 
-  try {
-    const userCredential = await auth.createUserWithEmailAndPassword(email, password);
-    const user = userCredential.user;
+function hideLoading() {
+  if (loading) loading.classList.add("hidden");
+}
 
-    await db.collection("users").doc(user.uid).set({
-      email: email,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
+// Login
+if (loginBtn) {
+  loginBtn.addEventListener("click", () => {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value.trim();
 
-    alert("Registrasi berhasil! Silakan login.");
-  } catch (error) {
-    alert("Error: " + error.message);
-  }
-});
+    if (!email || !password) {
+      alert("Email dan password harus diisi!");
+      return;
+    }
 
-// Tombol login
-document.getElementById("loginBtn").addEventListener("click", async () => {
-  const email = document.getElementById("loginEmail").value;
-  const password = document.getElementById("loginPassword").value;
+    showLoading();
 
-  try {
-    await auth.signInWithEmailAndPassword(email, password);
-    alert("Login berhasil!");
-    window.location.href = "dashboard.html";
-  } catch (error) {
-    alert("Login gagal: " + error.message);
-  }
-});
+    firebase.auth().signInWithEmailAndPassword(email, password)
+      .then(() => {
+        hideLoading();
+        window.location.href = "dashboard.html";
+      })
+      .catch(error => {
+        hideLoading();
+        alert("Login gagal: " + error.message);
+      });
+  });
+}
+
+// Register
+if (registerBtn) {
+  registerBtn.addEventListener("click", () => {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    if (!email || !password) {
+      alert("Email dan password harus diisi!");
+      return;
+    }
+
+    showLoading();
+
+    firebase.auth().createUserWithEmailAndPassword(email, password)
+      .then(userCredential => {
+        const user = userCredential.user;
+        return firebase.firestore().collection("users").doc(user.uid).set({
+          email: user.email,
+          name: user.email.split("@")[0], // sementara pakai bagian depan email
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      })
+      .then(() => {
+        hideLoading();
+        alert("Registrasi berhasil! Silakan login.");
+      })
+      .catch(error => {
+        hideLoading();
+        alert("Registrasi gagal: " + error.message);
+      });
+  });
+}

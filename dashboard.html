@@ -1,34 +1,83 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard</title>
-</head>
-<body>
-  <h1>Welcome to Dashboard</h1>
-  <p id="userInfo"></p>
-  <button id="logoutBtn">Logout</button>
+  <title>Dashboard Pengguna</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
   <script src="js/firebase-config.js"></script>
+</head>
+
+<body style="background: #f5f9ff;">
+  <div class="container">
+    <div class="card" style="width: 420px;">
+      <h2>👋 Halo, <span id="userName">Pengguna</span>!</h2>
+      <p class="subtitle">Data akunmu aman di Cloud Firestore.</p>
+
+      <!-- 📁 Info User Card -->
+      <div class="info-card">
+        <h3>📁 Data Akun Kamu</h3>
+        <p><b>Email:</b> <span id="userEmail"></span></p>
+        <p><b>Dibuat:</b> <span id="userCreated"></span></p>
+        <p><b>Status:</b> <span style="color: green;">Online ✅</span></p>
+      </div>
+
+      <!-- 🧠 Security Quote -->
+      <p id="quote" class="subtitle" style="margin-top: 25px; font-style: italic; color: #1565c0;"></p>
+
+      <button onclick="logout()">Keluar</button>
+    </div>
+  </div>
 
   <script>
-    // Cek status login
-    auth.onAuthStateChanged((user) => {
-      if (user) {
-        document.getElementById("userInfo").innerText = "Logged in as: " + user.email;
-      } else {
+    // 🔐 Cek Status Login
+    firebase.auth().onAuthStateChanged(user => {
+      if (!user) {
         window.location.href = "index.html";
+      } else {
+        const db = firebase.firestore();
+        const userRef = db.collection("users").doc(user.uid);
+
+        userRef.get().then(doc => {
+          if (doc.exists) {
+            const data = doc.data();
+            document.getElementById("userName").textContent = data.name || "Pengguna";
+            document.getElementById("userEmail").textContent = data.email;
+            document.getElementById("userCreated").textContent = data.createdAt
+              ? new Date(data.createdAt.toDate()).toLocaleString("id-ID")
+              : "-";
+          } else {
+            document.getElementById("userName").textContent = user.email;
+            document.getElementById("userEmail").textContent = user.email;
+            document.getElementById("userCreated").textContent = "-";
+          }
+        });
       }
     });
 
-    // Logout
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await auth.signOut();
-      window.location.href = "index.html";
-    });
+    // 🚪 Logout
+    function logout() {
+      firebase.auth().signOut().then(() => {
+        window.location.href = "index.html";
+      });
+    }
+
+    // 🧠 Security Quotes
+    const quotes = [
+      "Keamanan dimulai dari kesadaran pengguna 💡",
+      "Data yang aman adalah masa depan yang tenang 🔐",
+      "Cloud yang aman dimulai dari login yang benar ☁️",
+      "Jangan bagikan kata sandi pada siapa pun 🛡️",
+      "Keamanan digital adalah tanggung jawab bersama 👥"
+    ];
+    document.getElementById("quote").textContent =
+      quotes[Math.floor(Math.random() * quotes.length)];
   </script>
 </body>
 </html>
