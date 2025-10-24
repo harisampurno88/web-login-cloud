@@ -1,3 +1,4 @@
+/* Reset dan Font */
 * {
   margin: 0;
   padding: 0;
@@ -5,14 +6,19 @@
   font-family: 'Poppins', sans-serif;
 }
 
+/* Body dan Latar Belakang */
 body {
-  background: linear-gradient(135deg, #1e88e5, #42a5f5);
+  background: linear-gradient(180deg, #2196f3 0%, #e3f2fd 100%);
+  background-attachment: fixed;
+  position: relative;
+  overflow: hidden;
   height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
+/* Container dan Card */
 .container {
   display: flex;
   justify-content: center;
@@ -28,12 +34,15 @@ body {
   width: 340px;
   text-align: center;
   transition: transform 0.3s ease;
+  position: relative;
+  z-index: 10; /* form selalu di atas awan */
 }
 
 .card:hover {
   transform: translateY(-5px);
 }
 
+/* Judul dan Subjudul */
 h2 {
   color: #1565c0;
   font-weight: 600;
@@ -46,6 +55,7 @@ h2 {
   margin-bottom: 30px;
 }
 
+/* Input Form */
 input {
   width: 100%;
   padding: 12px;
@@ -61,6 +71,7 @@ input:focus {
   border-color: #1565c0;
 }
 
+/* Tombol */
 button {
   width: 100%;
   padding: 12px;
@@ -88,6 +99,7 @@ button.secondary:hover {
   background-color: #e3f2fd;
 }
 
+/* Catatan kecil */
 .note {
   margin-top: 20px;
   color: #888;
@@ -95,22 +107,16 @@ button.secondary:hover {
 }
 
 /* 🌤️ Background Cloud Theme */
-body {
-  background: linear-gradient(180deg, #2196f3 0%, #e3f2fd 100%);
-  background-attachment: fixed;
-  position: relative;
-  overflow: hidden;
-}
-
-body::before, body::after {
-  content: "";
+.cloud {
   position: absolute;
   background: rgba(255, 255, 255, 0.7);
   border-radius: 50%;
   animation: float 12s infinite ease-in-out;
+  z-index: 0; /* awan di bawah tombol/form */
+  pointer-events: none; /* tidak bisa blok klik */
 }
 
-body::before {
+.cloud.one {
   width: 300px;
   height: 120px;
   top: 10%;
@@ -118,7 +124,7 @@ body::before {
   animation-delay: 0s;
 }
 
-body::after {
+.cloud.two {
   width: 400px;
   height: 150px;
   bottom: 15%;
@@ -131,7 +137,21 @@ body::after {
   50% { transform: translateY(15px); }
 }
 
-/* 🌀 Spinner Style */
+/* Responsif: layar kecil */
+@media (max-width: 768px) {
+  .cloud {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+}
+
+@media (max-width: 480px) {
+  .cloud {
+    display: none; /* sembunyikan awan di layar HP */
+  }
+}
+
+/* 🌀 Spinner Loading */
 .loading {
   position: fixed;
   top: 0;
@@ -164,6 +184,7 @@ body::after {
   display: none;
 }
 
+/* Info Card di Dashboard */
 .info-card {
   background: #e3f2fd;
   padding: 15px;
